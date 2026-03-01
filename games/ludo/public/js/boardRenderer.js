@@ -258,12 +258,12 @@
         if (progress === 0) {
           const [row, col] = YARD_POS[color][i];
           key = `Y_${row}_${col}`;
-        } else if (progress <= 52) {
+        } else if (progress <= 51) {
           const sq  = boardPosFromProgress(color, progress);
           const [row, col] = TRACK[sq];
           key = `T_${row}_${col}`;
         } else if (progress <= 57) {
-          const idx = progress - 53;
+          const idx = progress - 52;
           const [row, col] = HOME_PATH[color][idx];
           key = `H_${row}_${col}`;
         } else {
@@ -328,11 +328,11 @@
 
       if (progress === 0) {
         [row, col] = YARD_POS[player.color][idx];
-      } else if (progress <= 52) {
+      } else if (progress <= 51) {
         const sq = boardPosFromProgress(player.color, progress);
         [row, col] = TRACK[sq];
       } else {
-        const hi = progress - 53;
+        const hi = progress - 52;
         [row, col] = HOME_PATH[player.color][hi];
       }
 

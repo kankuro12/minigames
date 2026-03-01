@@ -59,7 +59,7 @@
   const PROGRESS_LABELS = p => {
     if (p === 0)  return 'Yard';
     if (p >= 57)  return '🏠 Home!';
-    if (p >= 53)  return `Home ${p - 52}/5`;
+    if (p >= 52)  return `Home ${p - 51}/5`;
     return `Square ${p}`;
   };
 

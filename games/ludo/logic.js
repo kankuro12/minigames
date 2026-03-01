@@ -10,9 +10,15 @@
  * Main track  : 52 squares, indexed 0-51 (clockwise).
  * Piece progress (per piece, per player):
  *   0        → in yard
- *   1-52     → on main track (board pos = (startPos + progress - 1) % 52)
- *   53-56    → home column squares 0-3
- *   57       → home position 4 = center (FINISHED)
+ *   1-51     → on main track (board pos = (startPos + progress - 1) % 52)
+ *   52-56    → home column squares 0-4
+ *   57       → center (FINISHED)
+ *
+ * Each color's 51st step lands directly adjacent to their home column entry:
+ *   Green  p51 → track[50]=[7,0]  → enters home at [7,1]  (going east)
+ *   Blue   p51 → track[11]=[0,7]  → enters home at [1,7]  (going south)
+ *   Red    p51 → track[24]=[7,14] → enters home at [7,13] (going west)
+ *   Yellow p51 → track[37]=[14,7] → enters home at [13,7] (going north)
  *
  * To exit yard a player must roll a 6.
  * To finish, the dice value must move the piece exactly to progress 57
@@ -86,14 +92,14 @@ buildTrackMap();
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function boardPosFromProgress(color, progress) {
-  if (progress <= 0 || progress > 52) return null;
+  if (progress <= 0 || progress > 51) return null;
   return (START_SQUARE[color] + progress - 1) % 52;
 }
 
 function visualCell(color, progress) {
   if (progress === 0) return null;
-  if (progress >= 53) {
-    const homeIdx = progress - 53;
+  if (progress >= 52) {
+    const homeIdx = progress - 52; // 0-4 maps to HOME_PATH_SQUARES[color][0-4]
     return HOME_PATH_SQUARES[color][homeIdx] || HOME_PATH_SQUARES[color][4];
   }
   const bp = boardPosFromProgress(color, progress);
@@ -331,14 +337,14 @@ function handleMove(state, playerId, pieceIndex) {
         addLog(newState, 'Game over!');
       }
     }
-  } else if (toProgress <= 52) {
+  } else if (toProgress <= 51) {
     const targetBoardPos = boardPosFromProgress(np.color, toProgress);
     if (!SAFE_SQUARES.has(targetBoardPos)) {
       for (let pi = 0; pi < newState.players.length; pi++) {
         if (pi === newState.currentTurnIndex) continue;
         const opponent = newState.players[pi];
         for (const op of opponent.pieces) {
-          if (op.progress === 0 || op.progress > 52) continue;
+          if (op.progress === 0 || op.progress > 51) continue;
           const opBoardPos = boardPosFromProgress(opponent.color, op.progress);
           if (opBoardPos === targetBoardPos) {
             op.progress = 0;
