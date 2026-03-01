@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Ludo – Controller</title>
+  <link rel="stylesheet" href="/css/controller.css" />
+</head>
+<body>
+
+<div id="conn-status" class="conn-connecting">Connecting…</div>
+
+<!-- ── 1. Pair screen ─────────────────────────────────────────────────────── -->
+<div id="screen-pair" class="screen active">
+  <h1>🎲 <span>LUDO</span></h1>
+  <p>Join a game on the main screen</p>
+
+  <div id="pair-form">
+    <input id="name-input"    type="text"  maxlength="20" placeholder="Your name" autocomplete="off" />
+    <input id="gameid-input"  type="text"  maxlength="6"  placeholder="Game ID (e.g. AB3X9Y)" autocomplete="off" />
+    <button class="btn-primary" id="join-btn">Join Game</button>
+
+    <div id="or-divider">or</div>
+    <button class="btn-secondary scan-btn" id="scan-btn">📷 Scan QR Code</button>
+
+    <div id="pair-error"></div>
+  </div>
+</div>
+
+<!-- ── 2. Waiting (inside lobby) ─────────────────────────────────────────── -->
+<div id="screen-waiting" class="screen">
+  <div class="spinner"></div>
+  <h2>You're in!</h2>
+  <div id="waiting-color-badge">—</div>
+  <p id="waiting-msg">Waiting for the host to start the game…</p>
+</div>
+
+<!-- ── 3. In-game controller ─────────────────────────────────────────────── -->
+<div id="screen-game" class="screen">
+
+  <div id="game-header">
+    <div id="my-color-dot"></div>
+    <span id="my-player-name">—</span>
+    <span id="my-game-id">—</span>
+  </div>
+
+  <div id="turn-banner">Waiting for game…</div>
+
+  <!-- My 4 pieces -->
+  <div id="pieces-area">
+    <button class="piece-btn" data-piece="0" disabled>
+      <span class="piece-icon">🔴</span>
+      <span class="piece-progress">Yard</span>
+    </button>
+    <button class="piece-btn" data-piece="1" disabled>
+      <span class="piece-icon">🔴</span>
+      <span class="piece-progress">Yard</span>
+    </button>
+    <button class="piece-btn" data-piece="2" disabled>
+      <span class="piece-icon">🔴</span>
+      <span class="piece-progress">Yard</span>
+    </button>
+    <button class="piece-btn" data-piece="3" disabled>
+      <span class="piece-icon">🔴</span>
+      <span class="piece-progress">Yard</span>
+    </button>
+  </div>
+
+  <!-- Dice -->
+  <div id="dice-area">
+    <button id="roll-btn" disabled>🎲 Roll Dice</button>
+    <div id="dice-result">—</div>
+  </div>
+
+  <!-- Log -->
+  <div id="ctrl-log"></div>
+
+</div>
+
+<!-- ── QR Scanner overlay ─────────────────────────────────────────────────── -->
+<div id="qr-scanner-overlay">
+  <p style="color:#e2e8f0;font-size:.9rem">Point camera at the QR code</p>
+  <video id="qr-video" playsinline autoplay muted></video>
+  <span id="qr-cancel">✕ Cancel</span>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/controller.js"></script>
+</body>
+</html>

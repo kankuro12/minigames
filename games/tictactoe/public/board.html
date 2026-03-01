@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe — Board</title>
+  <link rel="stylesheet" href="/games/tictactoe/public/css/board.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Main board area -->
+    <main id="board-container">
+      <div id="game-grid">
+        <button class="cell" data-cell="0"></button>
+        <button class="cell" data-cell="1"></button>
+        <button class="cell" data-cell="2"></button>
+        <button class="cell" data-cell="3"></button>
+        <button class="cell" data-cell="4"></button>
+        <button class="cell" data-cell="5"></button>
+        <button class="cell" data-cell="6"></button>
+        <button class="cell" data-cell="7"></button>
+        <button class="cell" data-cell="8"></button>
+      </div>
+      <div id="winning-line"></div>
+    </main>
+
+    <!-- Side panel -->
+    <aside id="side-panel">
+
+      <!-- QR + Game ID -->
+      <section id="qr-section">
+        <p>Scan to join</p>
+        <img id="qr-img" style="display:none" alt="QR Code" />
+        <div id="qr-placeholder">Loading…</div>
+        <span id="game-id-text">—</span>
+        <button id="copy-link-btn">📋 Copy join link</button>
+      </section>
+
+      <!-- Players -->
+      <section id="players-section">
+        <h3>Players</h3>
+        <div id="players-list"></div>
+      </section>
+
+      <!-- Turn Info -->
+      <section id="turn-section">
+        <div id="turn-info">Waiting for players…</div>
+      </section>
+
+      <!-- Start -->
+      <button id="start-btn" style="display:none">▶️ Start Game</button>
+
+      <!-- Log -->
+      <section id="log-section">
+        <h3>Activity</h3>
+        <div id="log-list"></div>
+      </section>
+
+    </aside>
+
+    <!-- Status badge -->
+    <div id="status-badge" class="badge-waiting">Waiting</div>
+
+  </div>
+
+  <!-- Game over overlay -->
+  <div id="gameover-overlay">
+    <div id="gameover-card">
+      <h2 id="gameover-title">Game Over!</h2>
+      <p id="gameover-message"></p>
+      <button id="new-game-btn">🎮 New Game</button>
+    </div>
+  </div>
+
+  <!-- Inactivity toast -->
+  <div id="inactivity-toast">⚠️ Game will pause due to inactivity soon…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/games/tictactoe/public/js/board.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "id": "snake",
+  "name": "Snake Battle",
+  "version": "1.0.0",
+  "description": "Classic snake game - eat food, grow longer, avoid collisions. Longest snake wins!",
+  "author": "MiniGames",
+  "minPlayers": 1,
+  "maxPlayers": 8,
+  "tags": ["arcade", "multiplayer", "classic"],
+  "controller": {
+    "type": "dpad",
+    "template": "controller.html",
+    "actions": ["up", "down", "left", "right"]
+  },
+  "board": {
+    "type": "canvas",
+    "template": "board.html",
+    "width": 800,
+    "height": 600
+  }
+}

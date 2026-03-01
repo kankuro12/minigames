@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniGames - Board</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    /* Game type selector overlay */
+    .game-loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .game-loader.hidden { display: none; }
+    .loader-content {
+      text-align: center;
+    }
+    .loader-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--surface2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { color: var(--muted); }
+    .loader-error { color: #ef4444; margin-top: 20px; }
+  </style>
+</head>
+<body>
+<div id="game-loader" class="game-loader">
+  <div class="loader-content">
+    <div class="loader-spinner"></div>
+    <p class="loader-text">Loading game...</p>
+    <p id="loader-error" class="loader-error" style="display: none;"></p>
+  </div>
+</div>
+
+<div id="app">
+  <!-- Header -->
+  <header id="header">
+    <h1 id="game-title">🎮 <span>MiniGames</span></h1>
+    <div id="game-id-display">
+      Game ID&nbsp;
+      <strong id="game-id-text">------</strong>
+      <span id="status-badge" class="badge-waiting">Waiting</span>
+    </div>
+  </header>
+
+  <!-- Board Container - Game-specific content loaded here -->
+  <main id="board-container">
+    <canvas id="board-canvas"></canvas>
+  </main>
+
+  <!-- Side Panel -->
+  <aside id="side-panel">
+    <!-- QR / Join link -->
+    <div id="qr-section">
+      <p>Scan with a phone to join as controller</p>
+      <img id="qr-img" src="" alt="QR Code" style="display:none" />
+      <div id="qr-placeholder">Creating<br>game…</div>
+      <button id="copy-link-btn">📋 Copy join link</button>
+    </div>
+
+    <!-- Players -->
+    <div id="players-section">
+      <h3>Players</h3>
+      <div id="players-list"></div>
+    </div>
+
+    <!-- Start -->
+    <button id="start-btn">▶ Start Game</button>
+
+    <!-- Dice (shown for dice-based games) -->
+    <div id="dice-section">
+      <h3>Dice</h3>
+      <div id="dice-display">
+        <canvas id="die-canvas" width="56" height="56" class="die"></canvas>
+      </div>
+      <div id="turn-info">—</div>
+    </div>
+
+    <!-- Log -->
+    <div id="log-section">
+      <h3>Game Log</h3>
+      <div id="log-list"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Winner overlay -->
+<div id="winner-overlay">
+  <div id="winner-card">
+    <h2>🏆 Game Over!</h2>
+    <p>Final standings</p>
+    <div id="winner-list"></div>
+    <button id="new-game-btn" onclick="location.href='/'">New Game</button>
+  </div>
+</div>
+
+<!-- Inactivity toast -->
+<div id="inactivity-toast">⚠️ Game will be paused in 1 minute due to inactivity.</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  'use strict';
+  
+  // ── URL Parameters ─────────────────────────────────────────────────────────
+  const params = new URLSearchParams(window.location.search);
+  const urlGameId = params.get('gameId');
+  const urlGameType = params.get('gameType') || 'ludo';
+  
+  // ── State ──────────────────────────────────────────────────────────────────
+  window.GAME_TYPE = urlGameType;
+  window.GAME_ID = urlGameId;
+  window._ludoState = null; // Legacy compatibility
+  
+  // ── Game Title Icons ───────────────────────────────────────────────────────
+  const GAME_ICONS = {
+    ludo: '🎲',
+    tictactoe: '⭕',
+    chess: '♟️',
+    checkers: '🔴',
+    default: '🎮'
+  };
+  
+  // ── Load Game Info ─────────────────────────────────────────────────────────
+  async function initBoard() {
+    const loader = document.getElementById('game-loader');
+    const loaderError = document.getElementById('loader-error');
+    
+    try {
+      // If we have a gameId, fetch its info
+      if (urlGameId) {
+        const res = await fetch(`/api/game/${urlGameId}`);
+        const data = await res.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        window.GAME_TYPE = data.gameType;
+        window.GAME_ID = urlGameId;
+        
+        // Update title
+        const icon = GAME_ICONS[data.gameType] || GAME_ICONS.default;
+        document.getElementById('game-title').innerHTML = 
+          `${icon} <span>${data.manifest?.name || data.gameType.toUpperCase()}</span>`;
+        document.getElementById('game-id-text').textContent = urlGameId;
+      }
+      
+      // Load game-specific scripts
+      await loadGameAssets(window.GAME_TYPE);
+      
+      // Hide loader
+      loader.classList.add('hidden');
+      
+    } catch (err) {
+      console.error('Failed to initialize board:', err);
+      loaderError.textContent = err.message;
+      loaderError.style.display = 'block';
+    }
+  }
+  
+  // ── Load Game Assets ───────────────────────────────────────────────────────
+  async function loadGameAssets(gameType) {
+    // Load game-specific board renderer if available
+    const rendererScript = document.createElement('script');
+    rendererScript.src = `/games/${gameType}/js/boardRenderer.js`;
+    
+    return new Promise((resolve, reject) => {
+      rendererScript.onload = () => {
+        console.log(`[board] Loaded renderer for ${gameType}`);
+        // Now load the main game script
+        loadMainScript(gameType).then(resolve).catch(reject);
+      };
+      rendererScript.onerror = () => {
+        console.log(`[board] No custom renderer for ${gameType}, using default`);
+        // Fall back to default renderer
+        loadScript('/js/boardRenderer.js').then(() => {
+          loadMainScript(gameType).then(resolve).catch(reject);
+        }).catch(reject);
+      };
+      document.body.appendChild(rendererScript);
+    });
+  }
+  
+  async function loadMainScript(gameType) {
+    // Try game-specific main.js first
+    return loadScript(`/games/${gameType}/js/main.js`).catch(() => {
+      console.log(`[board] No custom main.js for ${gameType}, using default`);
+      return loadScript('/js/main.js');
+    });
+  }
+  
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
+  }
+  
+  // ── Initialize ─────────────────────────────────────────────────────────────
+  initBoard();
+</script>
+</body>
+</html>

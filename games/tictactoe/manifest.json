@@ -1,0 +1,31 @@
+{
+  "id": "tictactoe",
+  "name": "Tic Tac Toe",
+  "version": "1.0.0",
+  "description": "Classic Tic Tac Toe (Noughts and Crosses). Take turns placing X or O - get three in a row to win!",
+  "author": "MiniGames Team",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "thumbnail": "/games/tictactoe/public/img/thumbnail.png",
+  "tags": ["classic", "quick", "strategy", "2-player"],
+  "features": {
+    "dice": false,
+    "turnBased": true,
+    "teams": false
+  },
+  "controller": {
+    "template": "controller.html",
+    "css": ["css/controller.css"],
+    "js": ["js/controller.js"]
+  },
+  "board": {
+    "template": "board.html",
+    "css": ["css/board.css"],
+    "js": ["js/boardRenderer.js", "js/main.js"]
+  },
+  "colors": ["X", "O"],
+  "rules": {
+    "gridSize": 3,
+    "winCondition": 3
+  }
+}

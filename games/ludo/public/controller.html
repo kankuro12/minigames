@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Ludo — Controller</title>
+  <link rel="stylesheet" href="/games/ludo/public/css/controller.css" />
+</head>
+<body>
+
+  <!-- Pair screen -->
+  <section id="screen-pair" class="screen active">
+    <h1>🎲 <span>Ludo</span></h1>
+    <p>Enter the Game ID shown on the TV to join:</p>
+    <div id="pair-form">
+      <input id="gameid-input" type="text" placeholder="Game ID" maxlength="8" autocomplete="off" />
+      <input id="name-input"   type="text" placeholder="Your name" maxlength="20" autocomplete="off" />
+      
+      <!-- Color selection -->
+      <div id="color-picker">
+        <p id="color-label">Select your color:</p>
+        <div id="color-options">
+          <button class="color-btn" data-color="red" title="Red">🔴</button>
+          <button class="color-btn" data-color="blue" title="Blue">🔵</button>
+          <button class="color-btn" data-color="green" title="Green">🟢</button>
+          <button class="color-btn" data-color="yellow" title="Yellow">🟡</button>
+        </div>
+        <p id="color-status">Enter Game ID to see available colors</p>
+      </div>
+      
+      <button id="join-btn" class="btn-primary">🚀 Join Game</button>
+      <div id="or-divider"><span>or</span></div>
+      <button id="scan-btn" class="btn-secondary">📷 Scan QR Code</button>
+    </div>
+    <p id="pair-error"></p>
+  </section>
+
+  <!-- Waiting screen -->
+  <section id="screen-waiting" class="screen">
+    <div class="spinner"></div>
+    <div id="waiting-color-badge">You are Player</div>
+    <p id="waiting-msg">Waiting for the host to start the game…</p>
+  </section>
+
+  <!-- In-game screen -->
+  <section id="screen-game" class="screen">
+    <header id="game-header">
+      <div id="my-color-dot"></div>
+      <span id="my-player-name">—</span>
+      <span id="my-game-id">—</span>
+    </header>
+
+    <div id="turn-banner">Waiting…</div>
+
+    <div id="pieces-area">
+      <button class="piece-btn" data-piece="0">
+        <span class="piece-icon">●</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="1">
+        <span class="piece-icon">●</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="2">
+        <span class="piece-icon">●</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="3">
+        <span class="piece-icon">●</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+    </div>
+
+    <div id="dice-area">
+      <button id="roll-btn" disabled>🎲 Roll Dice</button>
+      <div id="dice-result">—</div>
+    </div>
+
+    <div id="ctrl-log"></div>
+  </section>
+
+  <!-- QR Scanner overlay -->
+  <div id="qr-scanner-overlay">
+    <video id="qr-video" playsinline autoplay></video>
+    <span id="qr-cancel">Cancel</span>
+  </div>
+
+  <!-- Connection status -->
+  <div id="conn-status" class="conn-connecting">● Connecting…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/games/ludo/public/js/controller.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo — Board</title>
+  <link rel="stylesheet" href="/games/ludo/public/css/board.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Main board area -->
+    <main id="board-container">
+      <canvas id="board-canvas"></canvas>
+    </main>
+
+    <!-- Side panel -->
+    <aside id="side-panel">
+
+      <!-- QR + Game ID -->
+      <section id="qr-section">
+        <p>Scan to join</p>
+        <img id="qr-img" style="display:none" alt="QR Code" />
+        <div id="qr-placeholder">Loading…</div>
+        <span id="game-id-text">—</span>
+        <button id="copy-link-btn">📋 Copy join link</button>
+      </section>
+
+      <!-- Players -->
+      <section id="players-section">
+        <h3>Players</h3>
+        <div id="players-list"></div>
+      </section>
+
+      <!-- Dice -->
+      <section id="dice-section">
+        <h3>Dice</h3>
+        <div id="dice-display">
+          <canvas id="die-canvas" width="56" height="56"></canvas>
+        </div>
+        <p id="turn-info">Waiting to start…</p>
+      </section>
+
+      <!-- Start -->
+      <button id="start-btn" style="display:none">▶️ Start Game</button>
+
+      <!-- Log -->
+      <section id="log-section">
+        <h3>Activity</h3>
+        <div id="log-list"></div>
+      </section>
+
+    </aside>
+
+    <!-- Status badge -->
+    <div id="status-badge" class="badge-waiting">Waiting</div>
+
+  </div>
+
+  <!-- Winner overlay -->
+  <div id="winner-overlay">
+    <div id="winner-card">
+      <h2>🏆 Game Over!</h2>
+      <p>Final standings:</p>
+      <div id="winner-list"></div>
+      <button id="new-game-btn">🎲 New Game</button>
+    </div>
+  </div>
+
+  <!-- Inactivity toast -->
+  <div id="inactivity-toast">⚠️ Game will pause due to inactivity soon…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/games/ludo/public/js/boardRenderer.js"></script>
+  <script src="/games/ludo/public/js/board.js"></script>
+</body>
+</html>

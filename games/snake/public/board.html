@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Battle - Board</title>
+  <link rel="stylesheet" href="/games/snake/public/css/board.css" />
+</head>
+<body>
+  <div class="game-container">
+    <aside class="side-panel">
+      <h1>🐍 Snake Battle</h1>
+      
+      <div class="timer-section">
+        <div class="timer" id="timer">1:00</div>
+        <div class="timer-label">Time Remaining</div>
+      </div>
+      
+      <div class="players-section">
+        <h2>Players</h2>
+        <div id="players-list" class="players-list">
+          <div class="waiting">Waiting for players...</div>
+        </div>
+      </div>
+      
+      <div class="qr-section" id="qr-section">
+        <h3>Join Game</h3>
+        <div class="qr-code">
+          <img id="qr-image" src="" alt="QR Code" />
+        </div>
+        <div class="game-id">Game: <span id="game-id">------</span></div>
+      </div>
+      
+      <div class="instructions">
+        <p>Use D-pad on controller to move</p>
+        <p>Eat food to grow longer</p>
+        <p>Longest snake wins!</p>
+      </div>
+    </aside>
+    
+    <main class="board-area">
+      <canvas id="game-canvas"></canvas>
+      <div class="status-overlay" id="status-overlay">
+        <div class="status-text" id="status-text">Waiting for players...</div>
+      </div>
+    </main>
+  </div>
+  
+  <div class="winner-overlay" id="winner-overlay">
+    <div class="winner-modal">
+      <h2>🏆 Game Over!</h2>
+      <div class="winner-name" id="winner-name">Winner</div>
+      <div class="winner-score" id="winner-score">Length: 0</div>
+      <button class="btn" onclick="location.reload()">Play Again</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/games/snake/public/js/board.js"></script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>MiniGames – Controller</title>
+  <link rel="stylesheet" href="/css/controller.css" />
+  <style>
+    /* Game loader */
+    .game-loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg, #0f1117);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .game-loader.hidden { display: none; }
+    .loader-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { color: #6b7280; text-align: center; }
+    .loader-error { color: #ef4444; margin-top: 20px; text-align: center; }
+    
+    /* Game type badge */
+    .game-type-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 12px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-loader" class="game-loader">
+  <div class="loader-spinner"></div>
+  <p class="loader-text">Loading controller...</p>
+  <p id="loader-error" class="loader-error" style="display: none;"></p>
+</div>
+
+<div id="conn-status" class="conn-connecting">Connecting…</div>
+
+<!-- Game Type Badge -->
+<div id="game-type-badge" class="game-type-badge" style="display: none;">LUDO</div>
+
+<!-- ── 1. Pair screen ─────────────────────────────────────────────────────── -->
+<div id="screen-pair" class="screen active">
+  <h1 id="pair-title">🎮 <span>MiniGames</span></h1>
+  <p>Join a game on the main screen</p>
+
+  <div id="pair-form">
+    <input id="name-input" type="text" maxlength="20" placeholder="Your name" autocomplete="off" />
+    <input id="gameid-input" type="text" maxlength="6" placeholder="Game ID (e.g. AB3X9Y)" autocomplete="off" />
+    <button class="btn-primary" id="join-btn">Join Game</button>
+
+    <div id="or-divider">or</div>
+    <button class="btn-secondary scan-btn" id="scan-btn">📷 Scan QR Code</button>
+
+    <div id="pair-error"></div>
+  </div>
+</div>
+
+<!-- ── 2. Waiting (inside lobby) ─────────────────────────────────────────── -->
+<div id="screen-waiting" class="screen">
+  <div class="spinner"></div>
+  <h2>You're in!</h2>
+  <div id="waiting-color-badge">—</div>
+  <p id="waiting-msg">Waiting for the host to start the game…</p>
+</div>
+
+<!-- ── 3. In-game controller ─────────────────────────────────────────────── -->
+<div id="screen-game" class="screen">
+  <div id="game-header">
+    <div id="my-color-dot"></div>
+    <span id="my-player-name">—</span>
+    <span id="my-game-id">—</span>
+  </div>
+
+  <div id="turn-banner">Waiting for game…</div>
+
+  <!-- Game-specific controller area (dynamically populated) -->
+  <div id="game-controller-area">
+    <!-- Default: Ludo-style piece buttons -->
+    <div id="pieces-area">
+      <button class="piece-btn" data-piece="0" disabled>
+        <span class="piece-icon">🔴</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="1" disabled>
+        <span class="piece-icon">🔴</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="2" disabled>
+        <span class="piece-icon">🔴</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+      <button class="piece-btn" data-piece="3" disabled>
+        <span class="piece-icon">🔴</span>
+        <span class="piece-progress">Yard</span>
+      </button>
+    </div>
+
+    <!-- Dice -->
+    <div id="dice-area">
+      <button id="roll-btn" disabled>🎲 Roll Dice</button>
+      <div id="dice-result">—</div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div id="ctrl-log"></div>
+</div>
+
+<!-- ── QR Scanner overlay ─────────────────────────────────────────────────── -->
+<div id="qr-scanner-overlay">
+  <p style="color:#e2e8f0;font-size:.9rem">Point camera at the QR code</p>
+  <video id="qr-video" playsinline autoplay muted></video>
+  <span id="qr-cancel">✕ Cancel</span>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  'use strict';
+  
+  // ── URL Parameters ─────────────────────────────────────────────────────────
+  const params = new URLSearchParams(window.location.search);
+  const urlGameId = params.get('gameId');
+  const urlGameType = params.get('gameType');
+  
+  // ── State ──────────────────────────────────────────────────────────────────
+  window.GAME_TYPE = urlGameType || null;
+  window.GAME_ID = urlGameId || null;
+  
+  // ── Game Icons ─────────────────────────────────────────────────────────────
+  const GAME_ICONS = {
+    ludo: '🎲',
+    tictactoe: '⭕',
+    chess: '♟️',
+    checkers: '🔴',
+    default: '🎮'
+  };
+  
+  // ── Initialize ─────────────────────────────────────────────────────────────
+  async function initController() {
+    const loader = document.getElementById('game-loader');
+    const loaderError = document.getElementById('loader-error');
+    
+    try {
+      // Pre-fill game ID if in URL
+      if (urlGameId) {
+        document.getElementById('gameid-input').value = urlGameId;
+      }
+      
+      // If we have game type, fetch info and customize UI
+      if (urlGameType) {
+        try {
+          const res = await fetch(`/api/games/${urlGameType}/info`);
+          const info = await res.json();
+          
+          if (!info.error) {
+            const icon = GAME_ICONS[urlGameType] || GAME_ICONS.default;
+            document.getElementById('pair-title').innerHTML = `${icon} <span>${info.name}</span>`;
+            
+            const badge = document.getElementById('game-type-badge');
+            badge.textContent = info.name;
+            badge.style.display = 'block';
+          }
+        } catch (e) {
+          console.log('[controller] Could not fetch game info, using defaults');
+        }
+      }
+      
+      // Load game-specific controller script
+      if (urlGameType) {
+        await loadGameController(urlGameType);
+      } else {
+        // Load default controller
+        await loadScript('/js/controller.js');
+      }
+      
+      // Hide loader
+      loader.classList.add('hidden');
+      
+    } catch (err) {
+      console.error('Failed to initialize controller:', err);
+      loaderError.textContent = err.message;
+      loaderError.style.display = 'block';
+    }
+  }
+  
+  // ── Load Game Controller ───────────────────────────────────────────────────
+  async function loadGameController(gameType) {
+    // Try game-specific controller first
+    try {
+      await loadScript(`/games/${gameType}/js/controller.js`);
+      console.log(`[controller] Loaded custom controller for ${gameType}`);
+    } catch (e) {
+      console.log(`[controller] No custom controller for ${gameType}, using default`);
+      await loadScript('/js/controller.js');
+    }
+  }
+  
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
+  }
+  
+  // ── Initialize ─────────────────────────────────────────────────────────────
+  initController();
+</script>
+</body>
+</html>

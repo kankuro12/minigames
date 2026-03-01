@@ -1,0 +1,35 @@
+{
+  "id": "ludo",
+  "name": "Ludo",
+  "version": "1.0.0",
+  "description": "Classic Ludo board game. Race your 4 pieces around the board and be the first to get them all home!",
+  "author": "MiniGames Team",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "thumbnail": "/games/ludo/public/img/thumbnail.png",
+  "tags": ["board", "classic", "dice", "family"],
+  "features": {
+    "dice": true,
+    "turnBased": true,
+    "teams": false
+  },
+  "controller": {
+    "template": "controller.html",
+    "css": ["css/controller.css"],
+    "js": ["js/controller.js"]
+  },
+  "board": {
+    "template": "board.html",
+    "css": ["css/board.css"],
+    "js": ["js/boardRenderer.js", "js/main.js"]
+  },
+  "colors": ["red", "blue", "green", "yellow"],
+  "rules": {
+    "piecesPerPlayer": 4,
+    "diceMax": 6,
+    "exitOnSix": true,
+    "bonusTurnOnSix": true,
+    "bonusTurnOnCapture": true,
+    "tripleSixPenalty": true
+  }
+}

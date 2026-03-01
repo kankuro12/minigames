@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Tic Tac Toe — Controller</title>
+  <link rel="stylesheet" href="/games/tictactoe/public/css/controller.css" />
+</head>
+<body>
+
+  <!-- Pair screen -->
+  <section id="screen-pair" class="screen active">
+    <h1>⭕ <span>Tic Tac Toe</span></h1>
+    <p>Enter the Game ID shown on the TV to join:</p>
+    <div id="pair-form">
+      <input id="gameid-input" type="text" placeholder="Game ID" maxlength="8" autocomplete="off" />
+      <input id="name-input"   type="text" placeholder="Your name" maxlength="20" autocomplete="off" />
+      <button id="join-btn" class="btn-primary">🚀 Join Game</button>
+      <div id="or-divider"><span>or</span></div>
+      <button id="scan-btn" class="btn-secondary">📷 Scan QR Code</button>
+    </div>
+    <p id="pair-error"></p>
+  </section>
+
+  <!-- Waiting screen -->
+  <section id="screen-waiting" class="screen">
+    <div class="spinner"></div>
+    <div id="waiting-symbol-badge">You are X</div>
+    <p id="waiting-msg">Waiting for the host to start the game…</p>
+  </section>
+
+  <!-- In-game screen -->
+  <section id="screen-game" class="screen">
+    <header id="game-header">
+      <div id="my-symbol"></div>
+      <span id="my-player-name">—</span>
+      <span id="my-game-id">—</span>
+    </header>
+
+    <div id="turn-banner">Waiting…</div>
+
+    <div id="grid-area">
+      <button class="grid-cell" data-cell="0"></button>
+      <button class="grid-cell" data-cell="1"></button>
+      <button class="grid-cell" data-cell="2"></button>
+      <button class="grid-cell" data-cell="3"></button>
+      <button class="grid-cell" data-cell="4"></button>
+      <button class="grid-cell" data-cell="5"></button>
+      <button class="grid-cell" data-cell="6"></button>
+      <button class="grid-cell" data-cell="7"></button>
+      <button class="grid-cell" data-cell="8"></button>
+    </div>
+
+    <div id="ctrl-log"></div>
+  </section>
+
+  <!-- QR Scanner overlay -->
+  <div id="qr-scanner-overlay">
+    <video id="qr-video" playsinline autoplay></video>
+    <span id="qr-cancel">Cancel</span>
+  </div>
+
+  <!-- Connection status -->
+  <div id="conn-status" class="conn-connecting">● Connecting…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/games/tictactoe/public/js/controller.js"></script>
+</body>
+</html>
